@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>FOR ANSHUMAN (MARIO 2.0) // BY AYUSH</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+        body {
+            background-color: #050508;
+            color: #fff;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        /* MAIN MENU CARD OVERLAY */
+        #loginScreen {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #050508;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+        
+        .menu-card {
+            background: #13131c;
+            border: 2px solid #00ffcc;
+            box-shadow: 0 0 25px rgba(0, 255, 204, 0.3);
+            border-radius: 16px;
+            padding: 40px;
+            width: 90%;
+            max-width: 440px;
+            text-align: center;
+        }
+
+        .menu-title {
+            font-size: 1.8rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            color: #fff;
+            text-shadow: 0 0 10px #00ffcc;
+            margin-bottom: 5px;
+            line-height: 1.4;
+        }
+
+        .dev-credit {
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            color: #ff0055;
+            text-shadow: 0 0 5px #ff0055;
+            margin-bottom: 40px;
+            font-weight: bold;
+        }
+
+        .play-btn {
+            width: 100%;
+            background: #ff0055;
+            border: none;
+            color: #fff;
+            border-radius: 8px;
+            padding: 16px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            font-family: monospace;
+            letter-spacing: 4px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(255, 0, 85, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .play-btn:hover {
+            transform: scale(1.03);
+            box-shadow: 0 0 25px rgba(255, 0, 85, 0.7);
+        }
+
+        .menu-footer {
+            margin-top: 30px;
+            font-size: 0.8rem;
+            color: #64748b;
+            letter-spacing: 1px;
+            line-height: 1.5;
+        }
+
+        /* CORE GAME DASHBOARD LAYOUT */
+        #gameInterface {
+            display: none; 
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            letter-spacing: 2px;
+            color: #00ffcc;
+            text-shadow: 0 0 10px #00ffcc;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+        
+        .ui-container {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            align-items: center;
+        }
+        #levelVal { color: #ff0055; text-shadow: 0 0 5px #ff0055; }
+        #scoreVal { color: #ffcc00; text-shadow: 0 0 5px #ffcc00; }
+        #playerTag { color: #00ffcc; }
+        
+        /* PREMIUM HIGHLIGHTED WATERMARK BADGE */
+        .watermark-badge {
+            background: rgba(255, 0, 85, 0.15);
+            border: 1px solid #ff0055;
+            padding: 4px 10px;
+            border-radius: 6px;
+            box-shadow: 0 0 10px rgba(255, 0, 85, 0.3);
+        }
+        #gameWatermark { 
+            color: #ff0055; 
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-shadow: 0 0 8px #ff0055, 0 0 15px #ff0055; 
+        }
+        
+        #gameWrapper {
+            position: relative;
+            border: 4px solid #ff0055;
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.5);
+            background: #000;
+            max-width: 100%;
+        }
+        canvas { 
+            display: block; 
+            max-width: 100%;
+            height: auto;
+        }
+
+        #bossHealthContainer {
+            position: absolute;
+            top: 20px; left: 50%;
+            transform: translateX(-50%);
+            width: 400px; height: 20px;
+            background: #222; border: 2px solid #ff0000;
+            box-shadow: 0 0 10px #ff0000; display: none;
+        }
+        #bossHealthBar { width: 100%; height: 100%; background: linear-gradient(90deg, #ff0000, #ff5555); }
+        #bossLabel { position: absolute; top: -20px; left: 0; font-size: 0.8rem; color: #ff0000; letter-spacing: 2px; }
+        
+        .victory-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            z-index: 10; display: none;
+        }
+        .victory-screen h2 { color: #00ffcc; font-size: 3rem; text-shadow: 0 0 20px #00ffcc; margin-bottom: 10px; }
+        .victory-screen p { font-size: 1.2rem; margin-bottom: 20px; letter-spacing: 2px; }
+        .credit-sig { color: #ff0055; font-weight: bold; letter-spacing: 3px; }
+
+        /* TOUCH BUTTONS PANEL */
+        #mobileControls {
+            display: flex !important; 
+            width: 100%;
+            max-width: 800px;
+            justify-content: space-between;
+            padding: 20px;
+            margin-top: 10px;
+        }
+
+        .dpad, .action-buttons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .touch-btn {
+            width: 65px;
+            height: 65px;
+            background: rgba(19, 19, 28, 0.8);
+            border: 2px solid #00ffcc;
+            border-radius: 50%;
+            color: #00ffcc;
+            font-size: 1.3rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.2);
+            cursor: pointer;
+        }
+
+        #btnJump { border-color: #ffcc00; color: #ffcc00; }
+        #btnAttack { border-color: #ff0055; color: #ff0055; }
+
+        .touch-btn:active {
+            background: #00ffcc;
+            color: #000;
+            box-shadow: 0 0 20px #00ffcc;
+        }
+        #btnJump:active { background: #ffcc00; color: #000; box-shadow: 0 0 20px #ffcc00; }
+        #btnAttack:active { background: #ff0055; color: #000; box-shadow: 0 0 20px #ff0055; }
+
+        @media (max-width: 900px) {
+            h1 { font-size: 1.2rem; }
+            .touch-btn { width: 55px; height: 55px; font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen">
+        <div class="menu-card">
+            <div class="menu-title">FOR ANSHUMAN<br>(MARIO 2.0)</div>
+            <div class="dev-credit">MADE BY AYUSH</div>
+            
+            <button class="play-btn" id="playNowBtn">PLAY NOW</button>
+
+            <div class="menu-footer">
+                CHARACTER: ANSHUMAN<br><br>
+                A/D or ON-SCREEN BUTTONS = MOVE<br>
+                SPACE or JMP = DOUBLE JUMP<br>
+                E or ATK = ATTACK ENERGY
+            </div>
+        </div>
+    </div>
+
+    <div id="gameInterface">
+        <h1>FOR ANSHUMAN (MARIO 2.0)</h1>
+        
+        <div class="ui-container">
+            <div>HERO: <span id="playerTag">ANSHUMAN</span></div>
+            <div>STAGE: <span id="levelVal">1 / 3</span></div>
+            <div>ORBS: <span id="scoreVal">0 / 4</span></div>
+            <div class="watermark-badge">BY: <span id="gameWatermark">AYUSH</span></div>
+        </div>
+
+        <div id="gameWrapper">
+            <div class="victory-screen" id="victoryScreen">
+                <h2>VICTORY</h2>
+                <p>ANSHUMAN DESTROYED THE CORE MALWARE!</p>
+                <div class="credit-sig">DESIGNED BY AYUSH</div>
+            </div>
+
+            <div id="bossHealthContainer">
+                <div id="bossLabel">BOSS: THE HONORED ONE</div>
+                <div id="bossHealthBar"></div>
+            </div>
+
+            <canvas id="gameCanvas" width="800" height="400"></canvas>
+        </div>
+
+        <div id="mobileControls">
+            <div class="dpad">
+                <div class="touch-btn" id="btnLeft">◀</div>
+                <div class="touch-btn" id="btnRight">▶</div>
+            </div>
+            <div class="action-buttons">
+                <div class="touch-btn" id="btnAttack">ATK</div>
+                <div class="touch-btn" id="btnJump">JMP</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreVal = document.getElementById('scoreVal');
+        const levelVal = document.getElementById('levelVal');
+        const bossHealthContainer = document.getElementById('bossHealthContainer');
+        const bossHealthBar = document.getElementById('bossHealthBar');
+        const victoryScreen = document.getElementById('victoryScreen');
+        
+        const loginScreen = document.getElementById('loginScreen');
+        const playNowBtn = document.getElementById('playNowBtn');
+        const gameInterface = document.getElementById('gameInterface');
+
+        const bossImg = new Image();
+        bossImg.src = 'boss.png'; 
+
+        let gameRunning = false; 
+        let currentLevel = 1;
+        let collectedOrbsThisLevel = 0;
+        let isBossFight = false;
+        let gameWon = false;
+
+        const keys = { right: false, left: false };
+
+        const anshuman = {
+            x: 100, y: 300, width: 32, height: 48,
+            velocityX: 0, velocityY: 0, speed: 5,
+            gravity: 0.6, jumpForce: -11, grounded: false,
+            jumpsLeft: 2,
+            color: '#00ffcc', direction: 'right',
+            isAttacking: false, attackTimer: 0
+        };
+
+        let projectiles = [];
+        let platforms = [];
+        let orbs = [];
+        let enemies = [];
+        let boss = null;
+        let cameraX = 0;
+
+        const levelMaps = {
+            1: {
+                accent: '#ff0055',
+                platforms: [
+                    { x: 0, y: 370, width: 1600, height: 30 }, 
+                    { x: 300, y: 260, width: 180, height: 15 },
+                    { x: 600, y: 180, width: 200, height: 15 },
+                    { x: 950, y: 250, width: 180, height: 15 },
+                    { x: 1250, y: 160, width: 200, height: 15 }
+                ],
+                orbs: [
+                    { x: 380, y: 210, radius: 8, collected: false },
+                    { x: 700, y: 130, radius: 8, collected: false },
+                    { x: 1040, y: 200, radius: 8, collected: false },
+                    { x: 1350, y: 110, radius: 8, collected: false }
+                ],
+                enemies: [
+                    { x: 650, y: 150, width: 25, height: 30, minX: 600, maxX: 780, speed: 2, dir: 1 },
+                    { x: 1000, y: 220, width: 25, height: 30, minX: 950, maxX: 1100, speed: 3, dir: 1 }
+                ]
+            },
+            2: {
+                accent: '#a020f0',
+                platforms: [
+                    { x: 0, y: 370, width: 1800, height: 30 },
+                    { x: 200, y: 270, width: 150, height: 15 },
+                    { x: 450, y: 190, width: 150, height: 15 },
+                    { x: 700, y: 130, width: 150, height: 15 },
+                    { x: 950, y: 220, width: 200, height: 15 },
+                    { x: 1300, y: 260, width: 150, height: 15 },
+                    { x: 1500, y: 170, width: 200, height: 15 }
+                ],
+                orbs: [
+                    { x: 270, y: 220, radius: 8, collected: false },
+                    { x: 520, y: 140, radius: 8, collected: false },
+                    { x: 1050, y: 170, radius: 8, collected: false },
+                    { x: 1600, y: 120, radius: 8, collected: false }
+                ],
+                enemies: [
+                    { x: 470, y: 160, width: 25, height: 30, minX: 450, maxX: 580, speed: 3, dir: 1 },
+                    { x: 970, y: 190, width: 25, height: 30, minX: 950, maxX: 1120, speed: 4, dir: 1 },
+                    { x: 1320, y: 230, width: 25, height: 30, minX: 1300, maxX: 1430, speed: 3, dir: 1 }
+                ]
+            },
+            3: {
+                accent: '#ffcc00',
+                platforms: [
+                    { x: 0, y: 370, width: 800, height: 30 }, 
+                    { x: 120, y: 240, width: 160, height: 15 },
+                    { x: 520, y: 240, width: 160, height: 15 }
+                ],
+                orbs: [],
+                enemies: [] 
+            }
+        };
+
+        playNowBtn.addEventListener('click', () => {
+            loginScreen.style.display = 'none';
+            gameInterface.style.display = 'flex';
+            gameRunning = true;
+            loadLevel(1);
+            update();
+        });
+
+        function loadLevel(lvl) {
+            currentLevel = lvl;
+            collectedOrbsThisLevel = 0;
+            projectiles = [];
+            anshuman.x = 100;
+            anshuman.y = 300;
+            anshuman.velocityX = 0;
+            anshuman.velocityY = 0;
+            cameraX = 0;
+
+            platforms = JSON.parse(JSON.stringify(levelMaps[lvl].platforms));
+            orbs = JSON.parse(JSON.stringify(levelMaps[lvl].orbs));
+            enemies = JSON.parse(JSON.stringify(levelMaps[lvl].enemies));
+
+            if (lvl === 3) {
+                isBossFight = true;
+                levelVal.innerText = "BOSS STAGE";
+                scoreVal.innerText = "FIGHT!";
+                bossHealthContainer.style.display = 'block';
+                boss = {
+                    x: 520, y: 120, width: 110, height: 110,
+                    dirY: 1, speedY: 2.5,
+                    health: 120, maxHealth: 120
+                };
+            } else {
+                isBossFight = false;
+                boss = null;
+                bossHealthContainer.style.display = 'none';
+                levelVal.innerText = `${lvl} / 3`;
+                scoreVal.innerText = `0 / ${orbs.length}`;
+            }
+        }
+
+        function executeJump() {
+            if (anshuman.grounded) {
+                anshuman.velocityY = anshuman.jumpForce;
+                anshuman.grounded = false;
+                anshuman.jumpsLeft = 1;
+            } else if (anshuman.jumpsLeft > 0) {
+                anshuman.velocityY = anshuman.jumpForce;
+                anshuman.jumpsLeft = 0;
+            }
+        }
+
+        // Projectile activation trigger
+        function executeAttack() {
+            if(!anshuman.isAttacking) {
+                anshuman.isAttacking = true;
+                projectiles.push({
+                    x: anshuman.direction === 'right' ? anshuman.x + anshuman.width : anshuman.x,
+                    y: anshuman.y + 20,
+                    dir: anshuman.direction === 'right' ? 1 : -1,
+                    speed: 12, width: 15, height: 6
+                });
+            }
+        }
+
+        // HARDWARE EVENT LOGGING
+        window.addEventListener('keydown', (e) => {
+            if(!gameRunning) return;
+            if (e.key === 'd' || e.key === 'ArrowRight') { keys.right = true; anshuman.direction = 'right'; }
+            if (e.key === 'a' || e.key === 'ArrowLeft') { keys.left = true; anshuman.direction = 'left'; }
+            if (e.key === 'w' || e.key === 'ArrowUp' || e.key === ' ') { executeJump(); }
+            if (e.key === 'f' || e.key === 'e') { executeAttack(); }
+        });
+
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'd' || e.key === 'ArrowRight') keys.right = false;
+            if (e.key === 'a' || e.key === 'ArrowLeft') keys.left = false;
+        });
+
+        const btnLeft = document.getElementById('btnLeft');
+        const btnRight = document.getElementById('btnRight');
+        const btnJump = document.getElementById('btnJump');
+        const btnAttack = document.getElementById('btnAttack');
+
+        btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); keys.left = true; anshuman.direction = 'left'; });
+        btnLeft.addEventListener('touchend', (e) => { e.preventDefault(); keys.left = false; });
+        btnLeft.addEventListener('mousedown', () => { keys.left = true; anshuman.direction = 'left'; });
+        btnLeft.addEventListener('mouseup', () => { keys.left = false; });
+        btnLeft.addEventListener('mouseleave', () => { keys.left = false; });
+        
+        btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); keys.right = true; anshuman.direction = 'right'; });
+        btnRight.addEventListener('touchend', (e) => { e.preventDefault(); keys.right = false; });
+        btnRight.addEventListener('mousedown', () => { keys.right = true; anshuman.direction = 'right'; });
+        btnRight.addEventListener('mouseup', () => { keys.right = false; });
+        btnRight.addEventListener('mouseleave', () => { keys.right = false; });
+
+        btnJump.addEventListener('touchstart', (e) => { e.preventDefault(); executeJump(); });
+        btnJump.addEventListener('mousedown', () => { executeJump(); });
+
+        btnAttack.addEventListener('touchstart', (e) => { e.preventDefault(); executeAttack(); });
+        btnAttack.addEventListener('mousedown', () => { executeAttack(); });
+
+        function checkCollision(rect1, rect2) {
+            return (rect1.x < rect2.x + rect2.width && rect1.x + rect1.width > rect2.x && rect1.y < rect2.y + rect2.height && rect1.y + rect1.height > rect2.y);
+        }
+
+        function update() {
+            if (!gameRunning || gameWon) return;
+
+            if(anshuman.isAttacking) {
+                anshuman.attackTimer++;
+                if(anshuman.attackTimer > 12) { anshuman.isAttacking = false; anshuman.attackTimer = 0; }
+            }
+
+            if (keys.right) anshuman.velocityX = anshuman.speed;
+            else if (keys.left) anshuman.velocityX = -anshuman.speed;
+            else anshuman.velocityX *= 0.8;
+
+            anshuman.velocityY += anshuman.gravity;
+            anshuman.x += anshuman.velocityX;
+            anshuman.y += anshuman.velocityY;
+
+            if (anshuman.x < 0) anshuman.x = 0;
+            if (isBossFight && anshuman.x > canvas.width - anshuman.width) anshuman.x = canvas.width - anshuman.width;
+
+            anshuman.grounded = false;
+            platforms.forEach(plat => {
+                if (checkCollision(anshuman, plat)) {
+                    if (anshuman.velocityY > 0 && (anshuman.y + anshuman.height - anshuman.velocityY) <= plat.y) {
+                        anshuman.y = plat.y - anshuman.height;
+                        anshuman.velocityY = 0;
+                        anshuman.grounded = true;
+                        anshuman.jumpsLeft = 2;
+                    }
+                }
+            });
+
+            if (!isBossFight) {
+                cameraX = anshuman.x - canvas.width / 4;
+                if (cameraX < 0) cameraX = 0;
+            } else { cameraX = 0; }
+
+            enemies.forEach(enemy => {
+                enemy.x += enemy.speed * enemy.dir;
+                if (enemy.x <= enemy.minX || enemy.x >= enemy.maxX) { enemy.dir *= -1; }
+                if (checkCollision(anshuman, enemy)) {
+                    anshuman.x = 100; anshuman.y = 300;
+                    anshuman.velocityX = 0; anshuman.velocityY = 0;
+                }
+            });
+
+            if (!isBossFight) {
+                orbs.forEach(orb => {
+                    if (!orb.collected) {
+                        let distX = (anshuman.x + anshuman.width/2) - orb.x;
+                        let distY = (anshuman.y + anshuman.height/2) - orb.y;
+                        let distance = Math.sqrt(distX * distX + distY * distY);
+                        
+                        if (distance < (anshuman.width/2 + orb.radius)) {
+                            orb.collected = true;
+                            collectedOrbsThisLevel++;
+                            scoreVal.innerText = `${collectedOrbsThisLevel} / ${orbs.length}`;
+                            if (collectedOrbsThisLevel === orbs.length) {
+                                currentLevel++;
+                                loadLevel(currentLevel);
+                            }
+                        }
+                    }
+                });
+            }
+
+            projectiles.forEach((proj, pIdx) => {
+                proj.x += proj.speed * proj.dir;
+                if(proj.x > canvas.width + cameraX || proj.x < cameraX - 50) {
+                    projectiles.splice(pIdx, 1);
+                    return;
+                }
+
+                if (isBossFight && boss && checkCollision(proj, boss)) {
+                    projectiles.splice(pIdx, 1);
+                    boss.health -= 5;
+                    let pct = Math.max(0, (boss.health / boss.maxHealth) * 100);
+                    bossHealthBar.style.width = `${pct}%`;
+
+                    if (boss.health <= 0) {
+                        gameWon = true;
+                        victoryScreen.style.display = 'flex';
+                        bossHealthContainer.style.display = 'none';
+                    }
+                }
+            });
+
+            if (isBossFight && boss) {
+                boss.y += boss.speedY * boss.dirY;
+                if (boss.y < 50 || boss.y > 210) { boss.dirY *= -1; }
+            }
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.translate(-cameraX, 0);
+
+            platforms.forEach(plat => {
+                ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
+                ctx.fillStyle = levelMaps[currentLevel].accent;
+                ctx.fillRect(plat.x, plat.y, plat.width, 3);
+                ctx.fillStyle = '#1c1c28';
+            });
+
+            orbs.forEach(orb => {
+                if (!orb.collected) {
+                    ctx.beginPath(); ctx.arc(orb.x, orb.y, orb.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffcc00'; ctx.shadowBlur = 12; ctx.shadowColor = '#ffcc00';
+                    ctx.fill(); ctx.closePath(); ctx.shadowBlur = 0;
+                }
+            });
+
+            ctx.fillStyle = '#ff3300';
+            enemies.forEach(enemy => {
+                ctx.shadowBlur = 10; ctx.shadowColor = '#ff3300';
+                ctx.fillRect(enemy.x, enemy.y, enemy.width, enemy.height);
+                ctx.shadowBlur = 0;
+            });
+
+            ctx.fillStyle = '#00ffff';
+            projectiles.forEach(proj => { ctx.fillRect(proj.x, proj.y, proj.width, proj.height); });
+
+            if (isBossFight && boss) {
+                if (bossImg.complete && bossImg.naturalWidth !== 0) {
+                    ctx.drawImage(bossImg, boss.x, boss.y, boss.width, boss.height);
+                } else {
+                    ctx.fillStyle = '#ff0033'; ctx.shadowBlur = 20; ctx.shadowColor = '#ff0033';
+                    ctx.fillRect(boss.x, boss.y, boss.width, boss.height);
+                    ctx.fillStyle = '#fff'; ctx.font = '12px Arial';
+                    ctx.fillText('Img missing', boss.x + 10, boss.y + boss.height/2);
+                    ctx.shadowBlur = 0;
+                }
+            }
+
+            ctx.fillStyle = anshuman.color; ctx.shadowBlur = 15; ctx.shadowColor = anshuman.color;
+            ctx.fillRect(anshuman.x, anshuman.y, anshuman.width, anshuman.height);
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = '#000';
+            if (anshuman.direction === 'right') { ctx.fillRect(anshuman.x + 20, anshuman.y + 12, 6, 6); } 
+            else { ctx.fillRect(anshuman.x + 6, anshuman.y + 12, 6, 6); }
+
+            ctx.restore();
+            requestAnimationFrame(update);
+        }
+    </script>
+</body>
+</html>
